@@ -200,6 +200,18 @@ class BufferFinalizer : private Finalizer {
   ~BufferFinalizer() { env()->Unref(); }
 };
 
+// libnode/v24.15.0 fork: shim so node_embedding_api.cc can call v8impl::NewEnv.
+// v24 refactored this into node_napi_env__::New; provide a thin wrapper.
+}  // namespace
+
+napi_env NewEnv(v8::Local<v8::Context> context,
+                const std::string& module_filename,
+                int32_t module_api_version) {
+  return node_napi_env__::New(context, module_filename, module_api_version);
+}
+
+namespace {
+
 class ThreadSafeFunction {
  public:
   ThreadSafeFunction(v8::Local<v8::Function> func,

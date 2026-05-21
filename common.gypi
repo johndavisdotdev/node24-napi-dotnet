@@ -307,6 +307,12 @@
               '/Zc:__cplusplus',
               # The following option reduces the "error C1060: compiler is out of heap space"
               '/Zm2000',
+              # libnode/v24.15.0 fork: extra SDL / binskim hardening flags
+              '/sdl',
+              '/Qspectre',
+              '/w34146',
+              '/w34703',
+              '/w34996',
             ],
           }, {
             'AdditionalOptions': [
@@ -315,6 +321,12 @@
               '-std:c++20',
               # The following option reduces the "error C1060: compiler is out of heap space"
               '/Zm2000',
+              # libnode/v24.15.0 fork: extra SDL / binskim hardening flags
+              '/sdl',
+              '/Qspectre',
+              '/w34146',
+              '/w34703',
+              '/w34996',
             ],
           }],
           ['control_flow_guard=="true"', {
@@ -356,6 +368,9 @@
         ],
         'GenerateDebugInformation': 'true',
         'SuppressStartupBanner': 'true',
+        'AdditionalOptions': [
+          '/guard:cf',
+        ],
       },
     },
     # Disable warnings:
@@ -371,7 +386,7 @@
     #   drowns out other, more legitimate warnings.
     # - "C4244: conversion from 'type1' to 'type2', possible loss of data"
     #   Ususaly safe. Disable for `dep`, enable for `src`
-    'msvs_disabled_warnings': [4351, 4355, 4800, 4251, 4275, 4244, 4267],
+    'msvs_disabled_warnings': [4351, 4355, 4800, 4251, 4275],
     'msvs_cygwin_shell': 0, # prevent actions from trying to use cygwin
 
     'conditions': [

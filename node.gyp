@@ -117,6 +117,7 @@
       'src/node_debug.cc',
       'src/node_dir.cc',
       'src/node_dotenv.cc',
+      'src/node_embedding_api.cc',
       'src/node_env_var.cc',
       'src/node_errors.cc',
       'src/node_external_reference.cc',
@@ -235,6 +236,7 @@
       'src/module_wrap.h',
       'src/node.h',
       'src/node_api.h',
+      'src/node_api_internals.h',
       'src/node_api_types.h',
       'src/node_binding.h',
       'src/node_blob.h',
@@ -247,6 +249,8 @@
       'src/node_debug.h',
       'src/node_dir.h',
       'src/node_dotenv.h',
+      'src/node_embedding_api.h',
+      'src/node_embedding_api_cpp.h',
       'src/node_errors.h',
       'src/node_exit_code.h',
       'src/node_external_reference.h',
@@ -616,16 +620,16 @@
           'dependencies': [ 'node_aix_shared' ],
         }, {
           'dependencies': [ '<(node_lib_target_name)' ],
-          'conditions': [
-            ['OS=="win" and node_shared=="true"', {
-              'dependencies': ['generate_node_def'],
-              'msvs_settings': {
-                'VCLinkerTool': {
-                  'ModuleDefinitionFile': '<(PRODUCT_DIR)/<(node_core_target_name).def',
-                },
-              },
-            }],
-          ],
+          #'conditions': [
+          #  ['OS=="win" and node_shared=="true"', {
+          #    'dependencies': ['generate_node_def'],
+          #    'msvs_settings': {
+          #      'VCLinkerTool': {
+          #        'ModuleDefinitionFile': '<(PRODUCT_DIR)/<(node_core_target_name).def',
+          #      },
+          #    },
+          #  }],
+          #],
         }],
         [ 'node_intermediate_lib_type=="static_library" and node_shared=="false"', {
           'xcode_settings': {
@@ -962,6 +966,21 @@
           'xcode_settings': {
             'LD_DYLIB_INSTALL_NAME':
               '@rpath/lib<(node_core_target_name).<(shlib_suffix)'
+          },
+        }],
+        [ 'node_shared=="true" and node_module_version!="" and OS=="win" and target_arch!="arm64"', {
+          'msvs_settings': {
+            'VCLinkerTool': {
+              'AdditionalOptions': [ '/CETCOMPAT' ]
+            },
+          },
+          'msvs_configuration_attributes': {
+            'SpectreMitigation': 'Spectre',
+          },
+        }],
+        [ 'node_shared=="true" and node_module_version!="" and OS=="win" and target_arch=="arm64"', {
+          'msvs_configuration_attributes': {
+            'SpectreMitigation': 'Spectre',
           },
         }],
         [ 'node_use_node_code_cache=="true"', {
@@ -1383,6 +1402,23 @@
       'sources': [
         'src/node_snapshot_stub.cc',
         'test/embedding/embedtest.cc',
+        'test/embedding/embedtest_c_api_common.c',
+        'test/embedding/embedtest_c_api_common.h',
+        'test/embedding/embedtest_c_api_env.c',
+        'test/embedding/embedtest_c_api_modules.c',
+        'test/embedding/embedtest_c_api_preload.c',
+        'test/embedding/embedtest_c_api_run_main.c',
+        'test/embedding/embedtest_c_api_threading.c',
+        'test/embedding/embedtest_c_api.c',
+        'test/embedding/embedtest_c_cpp_api_common.cc',
+        'test/embedding/embedtest_c_cpp_api_common.h',
+        'test/embedding/embedtest_c_cpp_api_env.cc',
+        'test/embedding/embedtest_c_cpp_api_modules.cc',
+        'test/embedding/embedtest_c_cpp_api_preload.cc',
+        'test/embedding/embedtest_c_cpp_api_run_main.cc',
+        'test/embedding/embedtest_c_cpp_api_threading.cc',
+        'test/embedding/embedtest_c_cpp_api.cc',
+        'test/embedding/embedtest_main.cc',
       ],
 
       'conditions': [
@@ -1596,40 +1632,41 @@
         },
       ]
     }], # end aix section
-    ['OS=="win" and node_shared=="true"', {
-     'targets': [
-       {
-         'target_name': 'gen_node_def',
-         'type': 'executable',
-         'sources': [
-           'tools/gen_node_def.cc'
-         ],
-       },
-       {
-         'target_name': 'generate_node_def',
-         'dependencies': [
-           'gen_node_def',
-           '<(node_lib_target_name)',
-         ],
-         'type': 'none',
-         'actions': [
-           {
-             'action_name': 'generate_node_def_action',
-             'inputs': [
-               '<(PRODUCT_DIR)/<(node_lib_target_name).dll'
-             ],
-             'outputs': [
-               '<(PRODUCT_DIR)/<(node_core_target_name).def',
-             ],
-             'action': [
-               '<(PRODUCT_DIR)/gen_node_def.exe',
-               '<@(_inputs)',
-               '<@(_outputs)',
-             ],
-           },
-         ],
-       },
-     ],
-   }], # end win section
+   # ['OS=="win" and node_shared=="true"', {
+   #  'targets': [
+   #    {
+   #      'target_name': 'gen_node_def',
+   #      'type': 'executable',
+   #      'toolsets': ['host'],
+   #      'sources': [
+   #        'tools/gen_node_def.cc'
+   #      ],
+   #    },
+   #    {
+   #      'target_name': 'generate_node_def',
+   #      'dependencies': [
+   #        'gen_node_def#host',
+   #        '<(node_lib_target_name)',
+   #      ],
+   #      'type': 'none',
+   #      'actions': [
+   #        {
+   #          'action_name': 'generate_node_def_action',
+   #          'inputs': [
+   #            '<(PRODUCT_DIR)/<(node_lib_target_name).dll'
+   #          ],
+   #          'outputs': [
+   #            '<(PRODUCT_DIR)/<(node_core_target_name).def',
+   #          ],
+   #          'action': [
+   #            '<(PRODUCT_DIR)/gen_node_def.exe',
+   #            '<@(_inputs)',
+   #            '<@(_outputs)',
+   #          ],
+   #        },
+   #      ],
+   #    },
+   #  ],
+   #}], # end win section
   ], # end conditions block
 }
