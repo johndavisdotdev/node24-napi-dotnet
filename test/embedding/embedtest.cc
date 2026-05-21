@@ -3,7 +3,6 @@
 #endif
 #include <assert.h>
 #include "cppgc/platform.h"
-#include "executable_wrapper.h"
 #include "node.h"
 #include "uv.h"
 

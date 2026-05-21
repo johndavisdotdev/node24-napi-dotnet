@@ -239,6 +239,9 @@ class NodeCStringArray {
   std::unique_ptr<const char*[]> allocated_buffer_;
 };
 
+// Deduction guide: NodeCStringArray a(vec) deduces to NodeCStringArray<32>.
+NodeCStringArray(const std::vector<std::string>&) -> NodeCStringArray<>;
+
 // Wraps command line arguments.
 class NodeArgs {
  public:
